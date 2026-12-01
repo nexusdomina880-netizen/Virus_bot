@@ -1,0 +1,28 @@
+// Plugin per lavorare e guadagnare euro - Virus Bot Economy
+export const command = ['lavoro', 'work', 'job'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Lista di lavori casuali e guadagni
+    const lavori = [
+        { titolo: 'Programmatore di Bot WhatsApp', guadagno: 450 },
+        { titolo: 'Fattorino di pizze', guadagno: 180 },
+        { titolo: 'Stuntman professionista', guadagno: 720 },
+        { titolo: 'Barista', guadagno: 210 },
+        { titolo: 'Amministratore di database', guadagno: 500 },
+        { titolo: 'Cuoco in un fast food', guadagno: 250 }
+    ];
+
+    const lavoroScelto = lavori[Math.floor(Math.random() * lavori.length)];
+
+    const testo = `
+💼 *TURNO DI LAVORO COMPLETATO* 💼
+👤 @${sender.split('@')[0]}
+🛠️ *Mansione:* ${lavoroScelto.titolo}
+💵 *Stipendio guadagnato:* +€${lavoroScelto.guadagno}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
