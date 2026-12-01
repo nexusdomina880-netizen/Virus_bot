@@ -1,0 +1,28 @@
+// Plugin per trasferire euro a un altro utente - Virus Bot Economy
+export const command = ['pay', 'paga', 'bonifico', 'dai'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Identifica l'utente destinatario (tramite menzione o messaggio quotato)
+    let userTarget = m.message?.extendedTextMessage?.contextInfo?.participant;
+    
+    if (!userTarget && m.message?.extendedTextMessage?.contextInfo?.mentionedJid) {
+        userTarget = m.message.extendedTextMessage.contextInfo.mentionedJid[0];
+    }
+
+    const importo = parseInt(args[0]) || parseInt(args[1]);
+
+    if (!userTarget || !importo || isNaN(importo) || importo <= 0) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Uso corretto:\nTagga un utente e inserisci l\'importo. Esempio: `.pay @utente 100` oppure rispondi al suo messaggio con `.pay 100`' }, { quoted: m });
+        return;
+    }
+
+    const testo = `
+💸 *TRASFERIMENTO EURO RIUSCITO* 💸
+@${sender.split('@')[0]} ha inviato *€${importo}* a @${userTarget.split('@')[0]}!
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender, userTarget] }, { quoted: m });
+}
