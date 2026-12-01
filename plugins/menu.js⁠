@@ -1,0 +1,22 @@
+export const command = ['menu', 'help', 'start'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    
+    const menuText = `
+╔═══════════════════╗
+║   🔥 *VIRUS BOT* 🔥   ║
+╚═══════════════════╝
+
+🤖 *Benvenuto nel sistema di Virus Bot!*
+Il bot è strutturato con i plugin per essere forte e pulito.
+
+📌 *Comandi Disponibili:*
+• *.menu* o *.help* - Mostra questo menu
+• *.tris* - Gioca a Tris con gli amici 🎮
+
+_Usa i comandi con il prefisso ._ ⚡
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: menuText }, { quoted: m });
+}
