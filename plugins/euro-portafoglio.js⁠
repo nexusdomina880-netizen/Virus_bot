@@ -1,0 +1,21 @@
+// Plugin per controllare il saldo in euro - Virus Bot Economy
+export const command = ['portafoglio', 'wallet', 'bal', 'soldi'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Per ora impostiamo un saldo di esempio (poi lo collegheremo a un database)
+    const saldoDisponibile = 1250;
+    const saldoBanca = 5000;
+
+    const testo = `
+💼 *PORTAFOGLIO DI @${sender.split('@')[0]}* 💼
+
+💵 *Contanti:* €${saldoDisponibile}
+🏦 *In Banca:* €${saldoBanca}
+💳 *Totale:* €${saldoDisponibile + saldoBanca}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
