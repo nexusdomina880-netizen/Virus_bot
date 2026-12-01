@@ -1,0 +1,29 @@
+// Plugin per inviare messaggi con menzione nascosta a tutto il gruppo - Virus Bot Moderazione
+export const command = ['hidetag', 'avviso', 'notifica'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando può essere usato solo nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    const messaggio = args.join(' ');
+
+    if (!messaggio) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Inserisci il testo dell\'avviso. Esempio: `.hidetag Riunione importante stasera!`' }, { quoted: m });
+        return;
+    }
+
+    try {
+        // Recupera i partecipanti del gruppo per taggarli in modo invisibile
+        const metadata = await sock.groupMetadata(remoteJid);
+        const partecipanti = metadata.participants.map(p => p.id);
+
+        await sock.sendMessage(remoteJid, { text: `📢 *AVVISO GENERALE*\n\n${messaggio}`, mentions: partecipanti }, { quoted: m });
+    } catch (error) {
+        console.error(error);
+        await sock.sendMessage(remoteJid, { text: '❌ Errore durante l\'invio dell\'avviso.' }, { quoted: m });
+    }
+}
