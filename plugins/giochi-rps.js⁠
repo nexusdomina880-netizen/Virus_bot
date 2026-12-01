@@ -1,0 +1,42 @@
+// Plugin per il gioco Carta, Sasso, Forbice - Virus Bot
+export const command = ['tris', 'rps', 'cartasassoforbice'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    const sceltaUtente = args[0] ? args[0].toLowerCase() : '';
+    const scelte = ['carta', 'sasso', 'forbice'];
+
+    if (!scelte.includes(sceltaUtente)) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Uso corretto:\n`.rps carta` , `.rps sasso` oppure `.rps forbice`' }, { quoted: m });
+        return;
+    }
+
+    // Scelta casuale del bot
+    const sceltaBot = scelte[Math.floor(Math.random() * scelte.length)];
+
+    let esito = '';
+    if (sceltaUtente === sceltaBot) {
+        esito = '🤝 È un pareggio!';
+    } else if (
+        (sceltaUtente === 'carta' && sceltaBot === 'sasso') ||
+        (sceltaUtente === 'sasso' && sceltaBot === 'forbice') ||
+        (sceltaUtente === 'forbice' && sceltaBot === 'carta')
+    ) {
+        esito = '🎉 Complimenti, hai vinto!';
+    } else {
+        esito = '😢 Ha vinto il bot!';
+    }
+
+    const testo = `
+✊ *CARTA, SASSO, FORBICE* ✌️
+@${sender.split('@')[0]}
+• La tua scelta: *${sceltaUtente}*
+• La mia scelta: *${sceltaBot}*
+
+${esito}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
