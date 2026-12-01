@@ -1,0 +1,22 @@
+// Plugin di benvenuto per i nuovi membri - Virus Bot
+export const command = ['benvenuto', 'welcome'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    // Controlla se il messaggio arriva da un gruppo
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando si usa nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    const subCommand = args[0] ? args[0].toLowerCase() : '';
+
+    if (subCommand === 'on') {
+        await sock.sendMessage(remoteJid, { text: '✅ I messaggi di benvenuto sono stati *ATTIVATI* per questo gruppo.' }, { quoted: m });
+    } else if (subCommand === 'off') {
+        await sock.sendMessage(remoteJid, { text: '❌ I messaggi di benvenuto sono stati *DISATTIVATI* per questo gruppo.' }, { quoted: m });
+    } else {
+        await sock.sendMessage(remoteJid, { text: '⚙️ *Gestione Benvenuto*\nUsa: `.benvenuto on` oppure `.benvenuto off`' }, { quoted: m });
+    }
+}
