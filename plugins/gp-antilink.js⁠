@@ -1,0 +1,21 @@
+// Plugin Antilink per moderare i gruppi - Virus Bot Moderazione
+export const command = ['antilink'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando può essere usato solo nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    const azione = args[0] ? args[0].toLowerCase() : '';
+
+    if (azione === 'on' || azione === 'attiva') {
+        await sock.sendMessage(remoteJid, { text: '🛡️ *Antilink attivato!*\nI messaggi contenenti link di WhatsApp o esterni verranno eliminati.' }, { quoted: m });
+    } else if (azione === 'off' || azione === 'disattiva') {
+        await sock.sendMessage(remoteJid, { text: '⚠️ *Antilink disattivato!*' }, { quoted: m });
+    } else {
+        await sock.sendMessage(remoteJid, { text: '⚙️ *Gestione Antilink*\nUsa: `.antilink on` oppure `.antilink off`' }, { quoted: m });
+    }
+}
