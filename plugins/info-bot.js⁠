@@ -1,0 +1,19 @@
+// Plugin per informazioni e stato del bot - Virus Bot Info
+export const command = ['info', 'bot', 'status', 'ping'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    const testo = `
+🤖 *INFORMAZIONI VIRUS BOT* 🤖
+
+Status: 🟢 Online e Operativo
+Piattaforma: Baileys / Node.js
+Repository: GitHub Ufficiale
+Creatore: Configurato con successo da smartphone!
+
+_Usa .menu per vedere la lista completa dei comandi disponibili._
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo }, { quoted: m });
+}
