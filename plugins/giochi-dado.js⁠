@@ -1,0 +1,23 @@
+// Plugin per il lancio del dado - Virus Bot
+export const command = ['dado', 'roll', 'dice'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Genera un numero casuale da 1 a 6
+    const risultato = Math.floor(Math.random() * 6) + 1;
+
+    // Emoji corrispondenti ai numeri del dado
+    const facceDado = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    const emojiDado = facceDado[risultato - 1];
+
+    const testo = `
+🎲 *LANCIO DEL DADO* 🎲
+@${sender.split('@')[0]} ha lanciato il dado!
+
+Il risultato è: *${risultato}* ${emojiDado}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
