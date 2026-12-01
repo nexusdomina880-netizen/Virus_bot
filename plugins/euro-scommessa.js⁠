@@ -1,0 +1,35 @@
+// Plugin per scommettere euro - Virus Bot Economy
+export const command = ['scommessa', 'bet', 'slot'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    const importo = parseInt(args[0]);
+
+    if (!importo || isNaN(importo) || importo <= 0) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Inserisci la quantità di euro che vuoi scommettere. Esempio: `.scommessa 100`' }, { quoted: m });
+        return;
+    }
+
+    // 50% di possibilità di vincere o perdere
+    const vinta = Math.random() < 0.5;
+
+    let testo = '';
+    if (vinta) {
+        const vincita = importo * 2;
+        testo = `
+🎰 *SLOT / SCOMMESSA VINTA!* 🎰
+@${sender.split('@')[0]} la fortuna ti ha baciato!
+🎉 *Hai vinto:* +€${vincita}
+        `.trim();
+    } else {
+        testo = `
+🎰 *SLOT / SCOMMESSA PERSA* 🎰
+@${sender.split('@')[0]} è andata male questa volta...
+💸 *Hai perso:* -€${importo}
+        `.trim();
+    }
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
