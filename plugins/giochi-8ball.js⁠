@@ -1,0 +1,39 @@
+// Plugin 8ball (Palla Magica) - Virus Bot Giochi
+export const command = ['8ball', 'magia', 'palla', 'chiedi'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    const domanda = args.join(' ');
+
+    if (!domanda) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Fai una domanda alla palla magica! Esempio: `.8ball passerò l\'esame?`' }, { quoted: m });
+        return;
+    }
+
+    // Risposte possibili della palla magica
+    const risposte = [
+        '🎱 È certo.',
+        '🎱 Senza dubbio.',
+        '🎱 Sì, decisamente.',
+        '🎱 Puoi contarci.',
+        '🎱 Molto probabilmente no.',
+        '🎱 Le prospettive non sono buone.',
+        '🎱 Non ci fare affidamento.',
+        '🎱 Chiedi di nuovo più tardi.',
+        '🎱 È difficile rispondere ora, riprova.',
+        '🎱 Assolutamente no!'
+    ];
+
+    const rispostaCasuale = risposte[Math.floor(Math.random() * risposte.length)];
+
+    const testo = `
+🎱 *PALLA MAGICA (8BALL)* 🎱
+👤 *Domanda di:* @${sender.split('@')[0]}
+❓ *Domanda:* "${domanda}"
+🔮 *Risposta:* ${rispostaCasuale}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
