@@ -1,0 +1,24 @@
+// Plugin per inviare frasi o battute meme - Virus Bot Giochi
+export const command = ['meme', 'battuta', 'risata'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    const battute = [
+        '🤖 Perché i programmatori preferiscono il buio? Perché la luce attira i bug!',
+        '💻 Ho cercato di salvare il mondo, ma mi è uscito "Errore 404: Mondo non trovato".',
+        '☕ Il codice non funziona e non so perché. Il codice funziona e non so perché.',
+        '🚀 Programmare è come scrivere una lettera d\'amore: un punto e virgola dimenticato e rovini tutto.',
+        '😂 C\'è chi programma e chi mente dicendo che il primo codice compilato senza errori è magia.'
+    ];
+
+    const battutaScelta = battute[Math.floor(Math.random() * battute.length)];
+
+    const testo = `
+🎭 *VIRUS MEME & BATTUTE* 🎭
+
+${battutaScelta}
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo }, { quoted: m });
+}
