@@ -1,0 +1,28 @@
+// Plugin per cambiare la descrizione del gruppo - Virus Bot Moderazione
+export const command = ['setdesc', 'descrizione', 'setdescription'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    // Controlla se il messaggio arriva da un gruppo
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando può essere usato solo nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    const nuovaDesc = args.join(' ');
+
+    if (!nuovaDesc) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Inserisci la nuova descrizione per il gruppo. Esempio: `.setdesc Benvenuti nel gruppo ufficiale del Virus Bot!` }, { quoted: m });
+        return;
+    }
+
+    try {
+        // Esegue l'aggiornamento della descrizione del gruppo
+        await sock.groupUpdateDescription(remoteJid, nuovaDesc);
+        await sock.sendMessage(remoteJid, { text: `✅ La descrizione del gruppo è stata aggiornata con successo!` }, { quoted: m });
+    } catch (error) {
+        console.error(error);
+        await sock.sendMessage(remoteJid, { text: '❌ Non sono riuscito a cambiare la descrizione. Assicurati che il bot sia amministratore del gruppo.' }, { quoted: m });
+    }
+}
