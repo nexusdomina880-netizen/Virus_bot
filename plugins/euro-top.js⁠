@@ -1,0 +1,21 @@
+// Plugin per la classifica dei più ricchi - Virus Bot Economy
+export const command = ['top', 'ricchi', 'topwallet', 'leaderboard'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    const testo = `
+🏆 *CLASSIFICA DEI PIÙ RICCHI* 🏆
+_I paperoni del bot:_
+
+1. 🥇 @Utente1 - €50.000
+2. 🥈 @Utente2 - €32.500
+3. 🥉 @Utente3 - €18.200
+4. 🏅 @Utente4 - €9.400
+5. 🏅 @Utente5 - €5.100
+
+_continua a giocare e accumulare euro per scalare la classifica!_
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo }, { quoted: m });
+}
