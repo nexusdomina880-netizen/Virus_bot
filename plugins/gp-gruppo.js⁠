@@ -1,0 +1,31 @@
+// Plugin per aprire o chiudere la chat del gruppo - Virus Bot Moderazione
+export const command = ['gruppo', 'group', 'chat'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    // Controlla se il messaggio arriva da un gruppo
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando può essere usato solo nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    const azione = args[0] ? args[0].toLowerCase() : '';
+
+    try {
+        if (azione === 'apri' || azione === 'open') {
+            // Permette a tutti di inviare messaggi
+            await sock.groupSettingUpdate(remoteJid, 'not_announcement');
+            await sock.sendMessage(remoteJid, { text: '🔓 *Gruppo Aperto!*\nOra tutti i partecipanti possono inviare messaggi.' }, { quoted: m });
+        } else if (azione === 'chiudi' || azione === 'close') {
+            // Permette solo agli admin di inviare messaggi
+            await sock.groupSettingUpdate(remoteJid, 'announcement');
+            await sock.sendMessage(remoteJid, { text: '🔒 *Gruppo Chiuso!*\nSolo gli amministratori possono inviare messaggi.' }, { quoted: m });
+        } else {
+            await sock.sendMessage(remoteJid, { text: '⚙️ *Gestione Chat Gruppo*\nUsa: `.gruppo apri` oppure `.gruppo chiudi`' }, { quoted: m });
+        }
+    } catch (error) {
+        console.error(error);
+        await sock.sendMessage(remoteJid, { text: '❌ Errore nel cambiare le impostazioni del gruppo. Assicurati che il bot sia amministratore.' }, { quoted: m });
+    }
+}
