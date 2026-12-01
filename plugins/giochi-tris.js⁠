@@ -1,0 +1,35 @@
+// Plugin per il gioco del Tris (Tic-Tac-Toe) per Virus Bot
+const partiteTris = new Map();
+
+export const command = ['tris'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    if (!partiteTris.has(remoteJid)) {
+        partiteTris.set(remoteJid, {
+            board: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            turn: sender,
+            players: [sender]
+        });
+        
+        const gioco = partiteTris.get(remoteJid);
+        
+        const testo = `
+🎮 *GIOCO DEL TRIS - VIRUS BOT* 🎮
+@${sender.split('@')[0]} ha avviato una partita a Tris!
+Per giocare, rispondi usando un numero da 1 a 9 corrispondente alla casella.
+
+ ${gioco.board[0]} | ${gioco.board[1]} | ${gioco.board[2]} 
+---+---+---
+ ${gioco.board[3]} | ${gioco.board[4]} | ${gioco.board[5]} 
+---+---+---
+ ${gioco.board[6]} | ${gioco.board[7]} | ${gioco.board[8]} 
+        `.trim();
+
+        await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+    } else {
+        await sock.sendMessage(remoteJid, { text: '⚠️ C\'è già una partita di Tris in corso in questo gruppo!' }, { quoted: m });
+    }
+}
