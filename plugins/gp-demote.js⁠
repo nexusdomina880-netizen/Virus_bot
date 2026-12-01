@@ -1,0 +1,33 @@
+// Plugin per rimuovere i poteri di amministratore a un utente - Virus Bot Moderazione
+export const command = ['demote', 'retrocedi', 'levadmin'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+
+    // Controlla se il messaggio arriva da un gruppo
+    if (!remoteJid.endsWith('@g.us')) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Questo comando può essere usato solo nei gruppi!' }, { quoted: m });
+        return;
+    }
+
+    // Identifica l'utente da retrocedere (tramite menzione o messaggio quotato)
+    let userToDemote = m.message?.extendedTextMessage?.contextInfo?.participant;
+    
+    if (!userToDemote && m.message?.extendedTextMessage?.contextInfo?.mentionedJid) {
+        userToDemote = m.message.extendedTextMessage.contextInfo.mentionedJid[0];
+    }
+
+    if (!userToDemote) {
+        await sock.sendMessage(remoteJid, { text: '⚠️ Rispondi al messaggio dell\'utente o taggalo per rimuovergli i poteri da amministratore.' }, { quoted: m });
+        return;
+    }
+
+    try {
+        // Esegue la rimozione dei privilegi nel gruppo
+        await sock.groupParticipantsUpdate(remoteJid, [userToDemote], 'demote');
+        await sock.sendMessage(remoteJid, { text: `📉 L'utente @${userToDemote.split('@')[0]} non è più un amministratore del gruppo.`, mentions: [userToDemote] }, { quoted: m });
+    } catch (error) {
+        console.error(error);
+        await sock.sendMessage(remoteJid, { text: '❌ Non sono riuscito a retrocedere l\'utente. Assicurati che il bot sia amministratore del gruppo.' }, { quoted: m });
+    }
+}
