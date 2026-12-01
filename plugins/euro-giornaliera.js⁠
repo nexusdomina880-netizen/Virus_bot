@@ -1,0 +1,20 @@
+// Plugin per il guadagno giornaliero - Virus Bot Economy
+export const command = ['giornaliera', 'daily', 'claim'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Qui puoi impostare quanti euro regalare con la giornaliera
+    const premio = 500;
+
+    const testo = `
+💶 *RISCOSSIONE GIORNALIERA* 💶
+@${sender.split('@')[0]} hai riscosso con successo la tua paga giornaliera!
+
+🎁 *Hai guadagnato:* +€${premio}
+_Torna domani per un'altra riscossione._
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
