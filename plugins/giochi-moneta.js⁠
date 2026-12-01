@@ -1,0 +1,19 @@
+// Plugin per il lancio della moneta (Testa o Croce) - Virus Bot
+export const command = ['moneta', 'coin', 'testaocroce', 'flip'];
+
+export async function run(sock, m, args) {
+    const remoteJid = m.key.remoteJid;
+    const sender = m.key.participant || remoteJid;
+
+    // Estrazione casuale: 50% Testa, 50% Croce
+    const risultato = Math.random() < 0.5 ? 'TESTA 🪙' : 'CROCE ❌';
+
+    const testo = `
+🪙 *LANCIO DELLA MONETA* 🪙
+@${sender.split('@')[0]} ha lanciato una moneta in aria...
+
+È uscito: *${risultato}*
+    `.trim();
+
+    await sock.sendMessage(remoteJid, { text: testo, mentions: [sender] }, { quoted: m });
+}
